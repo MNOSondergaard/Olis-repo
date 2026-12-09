@@ -135,3 +135,4 @@ sum(is.na(boligsiden))
 
 #Gemmer det rensede datasæt så opgave 2 kan bruge det
 saveRDS(df_boligsiden, "Portefølje/OLA1/df_boligsiden.rds")
+
