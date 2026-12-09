@@ -13,7 +13,9 @@ library(httr)
 library(leaflet)
 
 # Source vores adgangsnøgler
-source("util.R")
+#util.R ligger ikke i repoet, fordi den indeholder vores OpenSky-login
+#brug jeres egen util.R med en getToken()-funktion
+source("Portefølje/OLA4/util.R")
 
 # Indhente live fly, over boundingboxen
 base_url <- "https://opensky-network.org/api"
@@ -32,7 +34,7 @@ rescontent_S <- httr::content(res_S, as="text")
 resretval_S <- jsonlite::fromJSON(rescontent_S)
 friske_fly <- as.data.frame(resretval_S$states)
 
-# Step 3: Navngive kolonnerne - Wulf har trukket det ud et sted, skal findes
+#Navngive kolonnerne - Wulf har trukket det ud et sted, skal findes
 ff_col_names <- c("icao24","callsign","origin_country","time_position","last_contact",
                   "longitude","latitude","baro_altitude","on_ground","velocity",
                   "true_track","vertical_rate","sensors","geo_altitude","squawk",
@@ -83,7 +85,7 @@ for (fly in 1:nrow(fly_u_små_fly)) {
   # Korregerer start og slutningen (lette, lande)
   test_circJet_df <- test_circJet_df[test_circJet_df[ ,8] > 3000, ]
   # Målepunkt - netto drejning og kummulativ drejning
-  fly_drejning <- test_circJet_df |>
+  fly_drejning <- test_circJet_df %>%
     mutate(d_crs = ((crs - lag(crs) + 180) %% 360) - 180,
            netto_drejning = cumsum(ifelse(is.na(d_crs), 0, d_crs))
     ) #undersøge specifikt hvad det gør, finde bedre navne
@@ -97,4 +99,4 @@ for (fly in 1:nrow(fly_u_små_fly)) {
 
 # konverterer det til en fil, der kan videresendes
 library(readr)
-write_csv2(suspekte_fly, "suspekte_fly.csv")
+write_csv2(suspekte_fly, "Portefølje/OLA4/suspekte_fly.csv")

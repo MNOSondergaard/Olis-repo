@@ -1,7 +1,9 @@
-##### --- Opgave 3.1 – Hent fly og plot --- ####
+# OLA 4 - Opgave 3
+
+#### Opgave 3.1 – Hent fly og plot ####
 # I tager udgangspunkt i den udleverede kode - getCircl.R fra https://github.com/cphstud/DALE25W43 
 # samt rds-filerne med cirklende fly. Koden henter en liste af fly ned fra min nordsø-bounding-box 
-# og putter icaonumrene i en vektor. Hent nu en ”frisk” liste af fly over Nordsøen. Lav et barplot 
+# og putter icao-numrene i en vektor. Hent nu en ”frisk” liste af fly over Nordsøen. Lav et barplot 
 # af antal fly fordelt på lande.
 
 ### --- Library brugte pakker --- ###
@@ -16,16 +18,17 @@ library(sf)
 library(rnaturalearth)
 library(httr)
 library(leaflet)
-# Source util.R doc
-source("util.R")
+#util.R ligger ikke i repoet, fordi den indeholder vores OpenSky-login
+#brug jeres egen util.R med en getToken()-funktion
+source("Portefølje/OLA4/util.R")
 
 ### --- Hente gamle fly --- ###
-# Step 1: Hente training-data
-fl=list.files(path = "./train",pattern = "*rds", full.names = T)
+#Hente training-data
+fl=list.files(path = "Portefølje/OLA4/Training",pattern = "*rds", full.names = T)
 collist=lapply(fl,readRDS)
 
 ### --- Hente nye fly --- ###
-# Step 1: httr kald - hente data fra OpenSky API
+#httr kald - hente data fra OpenSky API
 base_url <- "https://opensky-network.org/api"
 end_pointS <- "/states/all"
 
@@ -42,7 +45,7 @@ rescontent_S <- httr::content(res_S, as="text")
 resretval_S <- jsonlite::fromJSON(rescontent_S)
 friske_fly <- as.data.frame(resretval_S$states)
 
-# Step 2: Navngive kolonnerne - Wulf har trukket det ud et sted, skal findes
+#Navngive kolonnerne - Wulf har trukket det ud et sted, skal findes
 ff_col_names <- c("icao24","callsign","origin_country","time_position","last_contact",
                   "longitude","latitude","baro_altitude","on_ground","velocity",
                   "true_track","vertical_rate","sensors","geo_altitude","squawk",
@@ -50,14 +53,16 @@ ff_col_names <- c("icao24","callsign","origin_country","time_position","last_con
 
 colnames(friske_fly) <- ff_col_names
 
-# Step 3: Gruppering af lande
-landeGruppering <- friske_fly |> 
-  group_by(origin_country) |>
+#Gruppering af lande
+landeGruppering <- friske_fly %>% 
+  group_by(origin_country) %>%
   summarise(friske_fly = n())
 
 colnames(landeGruppering) <- c("Land", "Antal")
 
-# Step 4: Output - Barplot
+#KONKLUSION: Ved kørslen d. 9/12 kl. 20:04 var der 106 fly over Nordsøen fra 19 lande, og 77 af dem fløj over 100 m/s.
+#United Kingdom har markant flest med 49, derefter Irland med 14
+#Barplot over antal fly pr. land
 ggplot(landeGruppering, aes(x = reorder(Land, -Antal), y = Antal)) +
   geom_col(fill = "hotpink3") +
   geom_text(aes(label = Antal), vjust = -0.5, size = 5) +
@@ -78,17 +83,17 @@ ggplot(landeGruppering, aes(x = reorder(Land, -Antal), y = Antal)) +
     limits = c(0, 200))
 
 
-#### --- Opgave 3.2 – Start small - ét fly --- ####
+#### Opgave 3.2 – Start small - ét fly ####
 # I tager udgangspunkt i ét fly og henter nu tracks for det givne fly. 
 # Gør det samme for ét af de cirklende fly. Plot nu begge og kommenter.
 
-# Step 1: Hente et gammelt fly track
+#Hente et gammelt fly track
 gammelt_fly_circ <- collist[[3]]
 
-# Step 2: Sample et fly, fra friske fly
+#Sample et fly, fra friske fly
 icao_sample <- sample(friske_fly[ ,1], size = 1)
 
-# Step 3: httr kald - /tracks/all, med specifikt icao nummer - et fly
+#httr kald - /tracks/all, med specifikt icao nummer - et fly
 end_pointT <- "/tracks/all"
 full_urlT <- paste0(base_url,end_pointT,"?icao24=",icao_sample,"&time=0")
 
@@ -97,6 +102,8 @@ token <- getToken()
 res_T <- httr::GET(full_urlT,add_headers(Authorization = paste("Bearer", token)))
 rescontent_T <- httr::content(res_T, as="text")
 resretval_T <- jsonlite::fromJSON(rescontent_T)
+#callsign kan komme som NULL, og så kan listen ikke laves til en dataframe. NA fylder hullet ud
+resretval_T[lengths(resretval_T) == 0] <- NA
 icao_sample_flight_track <- as.data.frame(resretval_T)
 
 # Retter colnames
@@ -104,7 +111,7 @@ sample_track_col_names <- colnames(gammelt_fly_circ)
 
 colnames(icao_sample_flight_track) <- sample_track_col_names
 
-# Step 4: Plotte begge plots
+#Plotte begge plots
 # Lave plot funktion
 myMapPlot <- function(df) {
   leaflet(df) %>% 
@@ -119,6 +126,7 @@ myEDAPlots <- function(df) {
   plot(df$alt,df$time)
 }
 
+#KONKLUSION: Et almindeligt fly flyver nogenlunde lige, så kursen ændrer sig næsten ikke. Det cirklende fly drejer rundt, så kursen løber hele vejen rundt flere gange
 # Prøve at plotte
 myEDAPlots(icao_sample_flight_track)
 myMapPlot(icao_sample_flight_track)
@@ -127,12 +135,15 @@ myEDAPlots(gammelt_fly_circ)
 myMapPlot(gammelt_fly_circ)
 
 
-#### --- Opgave 3.3 – Move fast - alle fly --- ####
+#### Opgave 3.3 – Move fast - alle fly ####
 # I looper nu igennem alle jeres friske fly-icaoer og henter deres respective tracks. 
 # I skal sørge for at variablen med kursen kan bruges til at se på ændringer i kursen. 
 # Udfyld standdardafvigelsen på kursen
 
-# Step 1: Lave loop, der tager tracks fra de nye fly
+#KONKLUSION: Vi nåede ikke at hente tracks på alle fly. Ved kørslen d. 9/12 havde vi 106 fly, heraf 77 over 100 m/s,
+#men OpenSky stoppede os med "Too many requests", fordi hvert fly koster et kald. API-kvoten er den reelle grænse for metoden
+
+#Lave loop, der tager tracks fra de nye fly
 
 ff_længde <- nrow(friske_fly)
 loop_liste_FT <- rep(list(rep(list())), ff_længde)
@@ -151,6 +162,8 @@ for (fly in 1:nrow(friske_fly)) {
   }
   rescontent_loop <- httr::content(res_loop, as="text")
   resretval_loop <- jsonlite::fromJSON(rescontent_loop)
+  #callsign kan komme som NULL, og så kan listen ikke laves til en dataframe. NA fylder hullet ud
+  resretval_loop[lengths(resretval_loop) == 0] <- NA
   loop_liste_FT[[fly]] <- resretval_loop
 }
 
@@ -173,13 +186,14 @@ for (fly in 1:length(loop_liste_FT)) {
 }
 
 
-# Er sd rigtigt i standardafvigelse ^^^
-# Noget matematik med Wulf :)) kniv
 
-##### --- Opgave 3.4 – Aim high - jeres egen algoritme --- ####
+#### Opgave 3.4 – Aim high - jeres egen algoritme ####
 # I skal nu designe jeres egen algoritme som kan spotte cirklende fly. Jeres resultater 
 # skal samles i en dataframe a la nedenstående, hvor mine circklende fly fra rds-filerne 
 # er markeret til med isOff=1.
+
+#KONKLUSION: Vi lægger kursændringerne sammen. Når et fly har drejet 360 grader eller mere i alt, cirkler det. Over 250 grader er det suspekt.
+#Kørslen d. 9/12 nåede ikke så langt, fordi OpenSky-kvoten var brugt op i 3.3
 
 # Undersøge strukturen på datasæt
 str(friske_fly)
@@ -214,12 +228,15 @@ for (fly in 1:nrow(fly_u_små_fly)) {
   res_circ_test <- httr::GET(full_url_circ_test,add_headers(Authorization = paste("Bearer", token)))
   rescontent_circ_test <- httr::content(res_circ_test, as="text")
   resretval_circ_test <- jsonlite::fromJSON(rescontent_circ_test)
+  #fly uden track springes over
+  if (length(resretval_circ_test$path) == 0) next
+  resretval_circ_test[lengths(resretval_circ_test) == 0] <- NA
   test_circJet_df <- as.data.frame(resretval_circ_test)
   colnames(test_circJet_df) <- sample_track_col_names # bedre universalt navn
   # Korregerer start og slutningen (lette, lande)
   test_circJet_df <- test_circJet_df[test_circJet_df[ , "alt"] > 3000, ]
   # Målepunkt - netto drejning og kummulativ drejning
-  fly_drejning <- test_circJet_df |>
+  fly_drejning <- test_circJet_df %>%
     mutate(d_crs = ((crs - lag(crs) + 180) %% 360) - 180,
            netto_drejning = cumsum(ifelse(is.na(d_crs), 0, d_crs))
     ) #undersøge specifikt hvad det gør, finde bedre navne
@@ -241,35 +258,33 @@ for (fly in 1:nrow(fly_u_små_fly)) {
 }
 
 
-#### --- Opgave 3.5 – Automate --- ####
+#### Opgave 3.5 – Automate ####
 # I skal nu beskrive hvordan I vil sætte jeres script til at kunne overvåge et bestemt 
 # område og automatisk sende en liste med mistænkelige fly til sigint-20@fe.dk samt gemme 
 # listen i en fil. I skal som minimum kunne køre en test på jeres maskine
 
-# Step 1. Lave et survailance script
+#KONKLUSION: Overvågningen er samlet i surveillance script.R, som gemmer suspekte fly i en csv-fil. Findes der mindst ét suspekt fly, sendes en mail med filen
+
+#Lave et survailance script
 # Samle delelementerne fra hele opgave 3, der skal til for at en overvågning kan
 # køre automatisk. Samt at samle dem
-source("surveillance script.R")
-
-
-# Step 2: Opsætning af e-mail
-# Lave en e-mail skabelon klar med relevante input informationer
-source("automated email.R")
-
-
-# Step 3. E-mail trigger
-# Vælge og lave en trigger der udløser en e-mail
-
-if (nrow(suspekte_fly) >= 1) {
-  smtp(warning_email)
+#send_mail = FALSE kører ikke overvågningen og sender ingen mail, når scriptet bare køres igennem
+send_mail <- FALSE
+if (send_mail) {
+  source("Portefølje/OLA4/surveillance script.R")
 }
 
 
+#Opsætning af e-mail
+# Lave en e-mail skabelon klar med relevante input informationer
+if (send_mail) {
+  source("Portefølje/OLA4/automated email.R")
+}
 
 
+#E-mail trigger
+# Vælge og lave en trigger der udløser en e-mail
 
-
-
-
-
-
+if (send_mail && nrow(suspekte_fly) >= 1) {
+  smtp(warning_email)
+}

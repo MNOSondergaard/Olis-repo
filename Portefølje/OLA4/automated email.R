@@ -7,8 +7,8 @@ warning_email <- envelope(
   from = "ida.eec@gmail.com",
   subject = "WARNING: Suspekte fly over Nordsøen⚠️",
   text = "Der er observeret suspekte fly henover Nordsøen. Her er en liste med dem:\n\n"
-) |>
-  attachment("suspekte_fly.csv")
+) %>%
+  attachment("Portefølje/OLA4/suspekte_fly.csv")
 
 
 smtp <- server(
