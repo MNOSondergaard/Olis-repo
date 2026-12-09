@@ -14,6 +14,7 @@ boligsiden_rå[boligsiden_rå == "NA"] <- NA
 #Renset datasæt
 boligsiden_ren <- boligsiden_rå
 boligsiden_ren <- na.omit(boligsiden_ren) # Fjerner 184 rækker
+nrow(boligsiden_rå) - nrow(boligsiden_ren)
 
 #Step 3: Finde boliger
 #Tjekke om de er i datasættet

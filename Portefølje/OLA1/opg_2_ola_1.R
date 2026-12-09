@@ -10,7 +10,7 @@ library(utils)
 
 # Rense data
 #Indhente data fra opgave 1
-source("opg_1_ola_1.R")
+source("Portefølje/OLA1/opg_1_ola_1.R")
 
 # Subsette ren datasæt
 boligsiden_renSub <- boligsiden_ren
@@ -93,6 +93,11 @@ boligsiden_renSub$størrelse <- as.numeric(boligsiden_renSub$størrelse)
 boligsiden_renSub$værelser <- as.numeric(boligsiden_renSub$værelser)
 boligsiden_renSub$opført <- as.numeric(boligsiden_renSub$opført)
 
+# Tjek om pris passer med kvm-pris × størrelse
+mean(abs(boligsiden_renSub$pris / boligsiden_renSub$størrelse - boligsiden_renSub$kvmpris) /
+       boligsiden_renSub$kvmpris < 0.05)
+
+
 # Outliers 
 summary(boligsiden_renSub) # Se kvartilerne på de forskellige variable
 
@@ -124,7 +129,7 @@ ggplot(boligsiden_u_ol, aes(y = pris, x = postnr)) +
        y = "Prisen på boligen",
        title = "Priser på boliger er højest i hovedstadsområdet",
        subtitle = "Boligernes pris falder gradvis, jo længere de ligger fra hovedstadsområdet",
-       caption = "Kilde: Boligsiden data & Egne beregniner") +
+       caption = "Kilde: Boligsiden data & Egne beregninger") +
   scale_y_continuous(limits = c(0, 10000000),
                      breaks = seq(0, 10000000, by = 1000000),
                      labels = label_number(big.mark = ".", decimal.mark = ",",
@@ -145,8 +150,8 @@ ggplot(boligsiden_u_ol, aes(y = pris, x = alder)) +
   labs(x = "Boligens alder",
        y = "Prisen på boligen",
        title = "Prisen på boliger er højest på nyere boliger",
-       subtitle = "Boligernes pris falder gradvis, jo ædre boligen bliver",
-       caption = "Kilde: Boligsiden data & Egne beregniner") +
+       subtitle = "Boligernes pris falder gradvis, jo ældre boligen bliver",
+       caption = "Kilde: Boligsiden data & Egne beregninger") +
   scale_y_continuous(limits = c(0, 10000000),
                      breaks = seq(0, 10000000, by = 1000000),
                      labels = label_number(big.mark = ".", decimal.mark = ",",
@@ -168,7 +173,7 @@ ggplot(boligsiden_u_ol, aes(x = pris, y = mdudg)) +
        y = "Månedlig ejerudgift",
        title = "Ejerudgiften er højest, på boliger med de højeste priser",
        subtitle = "Boligens ejerudgift stiger i takt med, at boligens pris stiger",
-       caption = "Kilde: Boligsiden data & Egne beregniner") +
+       caption = "Kilde: Boligsiden data & Egne beregninger") +
   scale_x_continuous(limits = c(0, 10000000),
                      breaks = seq(0, 10000000, by = 1000000),
                      labels = label_number(big.mark = ".", decimal.mark = ",",
@@ -192,7 +197,7 @@ ggplot(boligsiden_u_ol, aes(x = postnr, y = mdudg)) +
        y = "Månedlig ejerudgift",
        title = "Månedlig ejerudgift på boliger er højest i hovedstadsområdet",
        subtitle = "Ejerudgiften pris falder gradvis, jo længere boligerne ligger fra hovedstadsområdet",
-       caption = "Kilde: Boligsiden data & Egne beregniner") +
+       caption = "Kilde: Boligsiden data & Egne beregninger") +
   scale_y_continuous(labels = label_number(big.mark = ".", decimal.mark = ",",
                                            suffix = " kr."))
 
