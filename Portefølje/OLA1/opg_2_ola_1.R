@@ -128,7 +128,7 @@ ggplot(boligsiden_u_ol, aes(y = pris, x = postnr)) +
   labs(x = "Postnummer",
        y = "Prisen på boligen",
        title = "Priser på boliger er højest i hovedstadsområdet",
-       subtitle = "Boligernes pris falder gradvis, jo længere de ligger fra hovedstadsområdet",
+       subtitle = "Linjen falder med postnummeret, men boligerne omkring Aarhus (8000-8999) bryder mønstret",
        caption = "Kilde: Boligsiden data & Egne beregninger") +
   scale_y_continuous(limits = c(0, 10000000),
                      breaks = seq(0, 10000000, by = 1000000),

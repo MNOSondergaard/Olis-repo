@@ -5,7 +5,7 @@
 library(jsonlite)    # fromJSON: JSON til dataframe
 library(tidyverse)   # dplyr og ggplot2
 library(lubridate)   # tid og datoer
-library(plumber)
+library(plumber)     # 
 
 # server og nøgle #
 server <- "http://13.62.102.246:8000"
