@@ -60,7 +60,8 @@ landeGruppering <- friske_fly %>%
 
 colnames(landeGruppering) <- c("Land", "Antal")
 
-#KONKLUSION: Ved kørslen d. 9/12 kl. 20:04 var der 106 fly over Nordsøen fra 19 lande, og 77 af dem fløj over 100 m/s.
+#KONKLUSION: I kørslen til rapporten havde Storbritannien flest fly med 164, efterfulgt af Irland (23) og USA (16).
+#Det er livedata, så tallene er anderledes, hver gang koden køres
 #United Kingdom har markant flest med 49, derefter Irland med 14
 #Barplot over antal fly pr. land
 ggplot(landeGruppering, aes(x = reorder(Land, -Antal), y = Antal)) +
@@ -140,8 +141,8 @@ myMapPlot(gammelt_fly_circ)
 # I skal sørge for at variablen med kursen kan bruges til at se på ændringer i kursen. 
 # Udfyld standdardafvigelsen på kursen
 
-#KONKLUSION: Vi nåede ikke at hente tracks på alle fly. Ved kørslen d. 9/12 havde vi 106 fly, heraf 77 over 100 m/s,
-#men OpenSky stoppede os med "Too many requests", fordi hvert fly koster et kald. API-kvoten er den reelle grænse for metoden
+#KONKLUSION: Vi nåede ikke at hente tracks på alle fly. OpenSky stoppede os med "Too many requests",
+#fordi hvert fly koster et kald. API-kvoten er den reelle grænse for metoden
 
 #Lave loop, der tager tracks fra de nye fly
 

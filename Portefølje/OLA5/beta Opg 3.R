@@ -1,11 +1,3 @@
-library(readr)
-library(ordinal) 
-library(dplyr)
-library(ggplot2)
-library(scales)
-data <- read_csv2("/Users/idachristensen/Desktop/Skole/Dataanalyse/1. semester/StudygroupYAYAYA/Ida Rstudio Projekter/OLA 5/regnskaber_industri_transport_byg_5_25000_ansatte_anonym.csv")
-
-
 # ============================================================
 # OLA 5 - Opgave 3: Spørgeskema og Cumulative Link Models
 # ============================================================
@@ -20,13 +12,13 @@ library(scales) # Formatér akser og labels
 # ------------------------------------------------------------
 # 0. Indlæs data
 # ------------------------------------------------------------
-data <- read_csv2("/Users/idachristensen/Desktop/Skole/Dataanalyse/1. semester/StudygroupYAYAYA/Ida Rstudio Projekter/OLA 5/regnskaber_industri_transport_byg_5_25000_ansatte_anonym.csv")
+#data <- read_csv2("Portefølje/OLA5/regnskaber_industri_transport_byg_5_25000_ansatte_anonym.csv")
 
-# read.csv2 passer til danske filer (semikolon og decimalkomma)
-# til brug af indlæsning direkte via git
-# data <- read.csv2("OLA5/regnskaber ola5.csv",
-                  # fileEncoding = "latin1",
-                  # check.names = FALSE)
+#read.csv2 passer til danske filer (semikolon og decimalkomma)
+#til brug af indlæsning direkte via git
+data <- read.csv2("Portefølje/OLA5/regnskaber_industri_transport_byg_5_25000_ansatte_anonym.csv",
+                  fileEncoding = "latin1",
+                  check.names = FALSE)
 
 # Undersøge data - hurtigt
 # Hvor mange rækker og kolonner?
@@ -116,7 +108,7 @@ data_sub_clm[is.na(data_sub_clm$langfristet_gæld), "langfristet_gæld"] <- 0 # 
 data_sub_clm <- na.omit(data_sub_clm) # Fjerner 75 rækker :))
 
 # Fjerne "Ved ikke" svar
-data_sub_clm <- data_sub_clm[!(data_sub_clm$svar == "Ved ikke"), ] # Fjerner 46 rækker
+data_sub_clm <- data_sub_clm[!(data_sub_clm$svar == "Ved ikke"), ] # Fjerner 51 rækker
 
 unique(data_sub_clm$svar)
 table(data_sub_clm$svar)
