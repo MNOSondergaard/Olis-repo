@@ -1,3 +1,4 @@
+
 # OLA 3 - Opgave 5
 
 library(httr)
@@ -30,16 +31,19 @@ resdf$numberReturned
 #Hvilken retning kom vinden fra? Hvordan ville I illustrere retningen på grafen? Lav samme graf
 #(gerne meget bedre) for stormen, der i oktober 2023 hærgede Danmark.
 
-#KONKLUSION: Vinden kom næsten kun fra øst. I november 2022 kom 126 af 169 timer fra øst i Århus og 140 af 169 på Anholt.
-#Under Babet kom 81 af 97 timer fra øst i Århus og 75 af 97 på Anholt
+#KONKLUSION: I november 2022 kom vinden næsten kun fra øst: 126 af 169 timer i Århus og 140 af 169 på Anholt.
 #Retningen vises med pile på grafen: pilen peger dér, hvor vinden blæser hen
 
 windforceparam <- "wind_speed_past1h"
 windirparam    <- "wind_dir_past1h"
 
-#Århus Syd og Anholt Havn
+#Århus Syd og Anholt Havn (november 2022, grafen fra opgaven)
 sid       <- "06074"
 sidanholt <- "06079"
+
+#Gedser og Kegnæs Fyr (Babet, oktober 2023). Babet ramte hårdest i det sydlige Danmark
+sid_gedser  <- "06149"
+sid_kegnaes <- "06119"
 
 #Henter én parameter for én station og laver tidspunkterne om til tid
 getdatafromdmi <- function(param, station, frd, tod) {
@@ -93,23 +97,27 @@ sektor <- function(d) {
 table(sektor(totalwind$dir))
 table(sektor(totalwindanholt$dir))
 
-#Stormen Babet, oktober 2023
-babet_aarhus <- hent_vind(sid, "2023-10-19T00:00:00Z", "2023-10-23T00:00:00Z")
-babet_anholt <- hent_vind(sidanholt, "2023-10-19T00:00:00Z", "2023-10-23T00:00:00Z")
+#Stormen Babet, oktober 2023: Gedser og Kegnæs Fyr, 20.-23. oktober (UTC)
+babet_gedser  <- hent_vind(sid_gedser,  "2023-10-20T00:00:00Z", "2023-10-23T00:00:00Z")
+babet_kegnaes <- hent_vind(sid_kegnaes, "2023-10-20T00:00:00Z", "2023-10-23T00:00:00Z")
 
-table(sektor(babet_aarhus$dir))
-table(sektor(babet_anholt$dir))
+#Antal timer pr. station
+nrow(babet_gedser)
+nrow(babet_kegnaes)
+
+table(sektor(babet_gedser$dir))
+table(sektor(babet_kegnaes$dir))
 
 #Hvor kraftig var stormen, og hvornår toppede den?
-max(babet_aarhus$force, na.rm = TRUE)
-babet_aarhus$observed[which.max(babet_aarhus$force)]
-max(babet_anholt$force, na.rm = TRUE)
-babet_anholt$observed[which.max(babet_anholt$force)]
+max(babet_gedser$force, na.rm = TRUE)
+babet_gedser$observed[which.max(babet_gedser$force)]
+max(babet_kegnaes$force, na.rm = TRUE)
+babet_kegnaes$observed[which.max(babet_kegnaes$force)]
 
 #Graf med styrke og retning. Pilene peger dér hvor vinden blæser hen
-babet_aarhus$station <- "Århus Syd"
-babet_anholt$station <- "Anholt Havn"
-begge <- rbind(babet_aarhus, babet_anholt)
+babet_gedser$station  <- "Gedser"
+babet_kegnaes$station <- "Kegnæs Fyr"
+begge <- rbind(babet_gedser, babet_kegnaes)
 
 #En pil for hver 3. time, for hver station for sig
 pile <- begge %>%
@@ -117,14 +125,13 @@ pile <- begge %>%
   filter(row_number() %% 3 == 1) %>%
   ungroup()
 
-#KONKLUSION: Babet toppede 20. oktober 2023. Århus Syd nåede 10,1 m/s kl. 21 og Anholt 15,1 m/s ved midnat (dansk tid), hvilket er kuling.
-#Pilene peger mod vest, fordi vinden kom fra øst.
-#Babet ramte hårdest i det sydlige Danmark: DMI målte 28,3 m/s middelvind på Kegnæs den 20. oktober.
-#Århus Syd og Anholt ligger langt derfra, så ingen af dem nåede stormstyrke. Det er en svaghed ved stationsvalget
+#KONKLUSION: Babet toppede 20. oktober 2023 med 26,8 m/s ved Kegnæs Fyr kl. 19 og 18,9 m/s i Gedser kl. 20 (timemiddel, dansk tid).
+#Vinden kom mest fra øst: 40 af 73 timer i Gedser og 41 af 73 ved Kegnæs. Ellers mest fra syd (25 og 26 timer), så pilene peger for det meste mod vest.
+#DMI's eget højeste tal på Kegnæs er 28,3 m/s, men det er en 10-minutters middelvind, så det er højere end timemidlet
 ggplot(begge, aes(x = observed, y = force, color = station)) +
   geom_line() +
   geom_text(data = pile, aes(angle = -90 - dir), label = "→", size = 9, show.legend = FALSE) +
-  scale_color_manual(values = c("Anholt Havn" = "blue", "Århus Syd" = "red")) +
+  scale_color_manual(values = c("Gedser" = "blue", "Kegnæs Fyr" = "red")) +
   labs(title = "Stormen Babet, oktober 2023",
        x = "Tid (dansk tid)", y = "Vindhastighed (m/s)", color = "Station") +
   theme_classic()

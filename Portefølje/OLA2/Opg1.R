@@ -166,9 +166,16 @@ df_kvmpris_bycat <- aggregate(kvmpris ~ bycat, data = df_bolig_bycat, FUN = mean
 df_antal_bycat <- aggregate(kvmpris ~ bycat, data = df_bolig_bycat, FUN = length)
 df_kvmpris_bycat$antal <- df_antal_bycat$kvmpris
 
+
+unique(df_kvmpris_bycat$bycat)
+
 #derefter sætter vi kategorierne i størrelsesorden
 df_kvmpris_bycat$bycat <- factor(df_kvmpris_bycat$bycat,
                                  levels = c("landsby", "lille by", "almindelig by", "større by", "storby"))
+
+
+df_kvmpris_bycat
+
 
 #kategorierne med højest og lavest pris bruges i plottets tekst
 højeste <- df_kvmpris_bycat$bycat[df_kvmpris_bycat$kvmpris == max(df_kvmpris_bycat$kvmpris)]
@@ -178,7 +185,7 @@ forskel_pct <- round((max(df_kvmpris_bycat$kvmpris) / min(df_kvmpris_bycat$kvmpr
 ggplot(df_kvmpris_bycat, aes(x = bycat, y = kvmpris)) +
   geom_bar(stat = "identity", fill = "pink", width = 0.7) +
   geom_text(aes(label = paste0(format(round(kvmpris), big.mark = ".", decimal.mark = ","), " kr.\n(n = ", antal, ")")), vjust = -0.3, size = 3.5) +
-  scale_y_continuous(limits = c(0, 30000), expand = c(0, 0),
+  scale_y_continuous(expand = expansion(mult = c(0, 0.1)),
                      labels = scales::label_number(big.mark = ".", decimal.mark = ",", suffix = " kr.")) +
   labs(title = paste0("Højeste gennemsnitspris pr. m² er i ", højeste, " på ",
                      format(round(max(df_kvmpris_bycat$kvmpris)), big.mark = ".", decimal.mark = ","), " kr."),
