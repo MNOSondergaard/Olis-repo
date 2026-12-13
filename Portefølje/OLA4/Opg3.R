@@ -41,7 +41,7 @@ full_urlS <- paste0(base_url,end_pointS,"?lamin=",laMin,"&lomin=",loMin,"&lamax=
 
 token <- getToken()
 res_S <- httr::GET(full_urlS,add_headers(Authorization = paste("Bearer", token)))
-rescontent_S <- httr::content(res_S, as="text")
+rescontent_S <- httr::content(res_S, as="text", encoding = "UTF-8")
 resretval_S <- jsonlite::fromJSON(rescontent_S)
 friske_fly <- as.data.frame(resretval_S$states)
 
@@ -62,7 +62,7 @@ colnames(landeGruppering) <- c("Land", "Antal")
 
 #KONKLUSION: I kørslen til rapporten havde Storbritannien flest fly med 164, efterfulgt af Irland (23) og USA (16).
 #Det er livedata, så tallene er anderledes, hver gang koden køres
-#United Kingdom har markant flest med 49, derefter Irland med 14
+
 #Barplot over antal fly pr. land
 ggplot(landeGruppering, aes(x = reorder(Land, -Antal), y = Antal)) +
   geom_col(fill = "hotpink3") +
@@ -101,7 +101,7 @@ full_urlT <- paste0(base_url,end_pointT,"?icao24=",icao_sample,"&time=0")
 # Nyt HTTR kald, med ny URL
 token <- getToken()
 res_T <- httr::GET(full_urlT,add_headers(Authorization = paste("Bearer", token)))
-rescontent_T <- httr::content(res_T, as="text")
+rescontent_T <- httr::content(res_T, as="text", encoding = "UTF-8")
 resretval_T <- jsonlite::fromJSON(rescontent_T)
 #callsign kan komme som NULL, og så kan listen ikke laves til en dataframe. NA fylder hullet ud
 resretval_T[lengths(resretval_T) == 0] <- NA
@@ -161,7 +161,7 @@ for (fly in 1:nrow(friske_fly)) {
     loop_liste_FT[[fly]] <- failed_res
     next
   }
-  rescontent_loop <- httr::content(res_loop, as="text")
+  rescontent_loop <- httr::content(res_loop, as="text", encoding = "UTF-8")
   resretval_loop <- jsonlite::fromJSON(rescontent_loop)
   #callsign kan komme som NULL, og så kan listen ikke laves til en dataframe. NA fylder hullet ud
   resretval_loop[lengths(resretval_loop) == 0] <- NA
@@ -194,7 +194,7 @@ for (fly in 1:length(loop_liste_FT)) {
 # er markeret til med isOff=1.
 
 #KONKLUSION: Vi lægger kursændringerne sammen. Når et fly har drejet 360 grader eller mere i alt, cirkler det. Over 250 grader er det suspekt.
-#Kørslen d. 9/12 nåede ikke så langt, fordi OpenSky-kvoten var brugt op i 3.3
+#Metoden kræver tracks fra 3.3. Når OpenSky-kvoten er brugt op, kan loopet kun køre på de fly, vi nåede at hente tracks på
 
 # Undersøge strukturen på datasæt
 str(friske_fly)
@@ -227,7 +227,7 @@ for (fly in 1:nrow(fly_u_små_fly)) {
   icao_circ_test <- fly_u_små_fly[fly,"icao24"]
   full_url_circ_test <- paste0(base_url,end_pointT,"?icao24=",icao_circ_test,"&time=0")
   res_circ_test <- httr::GET(full_url_circ_test,add_headers(Authorization = paste("Bearer", token)))
-  rescontent_circ_test <- httr::content(res_circ_test, as="text")
+  rescontent_circ_test <- httr::content(res_circ_test, as="text", encoding = "UTF-8")
   resretval_circ_test <- jsonlite::fromJSON(rescontent_circ_test)
   #fly uden track springes over
   if (length(resretval_circ_test$path) == 0) next

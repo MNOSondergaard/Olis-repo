@@ -1,0 +1,17 @@
+# systemd-service: holder plumber-API'et (api.R) kørende, også efter genstart.
+# Kopieres til /etc/systemd/system/sensor-api.service
+[Unit]
+Description=Sensor plumber API (persontaeller)
+After=network.target mysql.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/sensor
+EnvironmentFile=/home/ubuntu/sensor.env
+Environment=LANG=C.UTF-8
+ExecStart=/usr/bin/Rscript -e "plumber::pr_run(plumber::pr('api.R'), host = '0.0.0.0', port = 8000)"
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

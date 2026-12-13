@@ -30,7 +30,7 @@ full_urlS <- paste0(base_url,end_pointS,"?lamin=",laMin,"&lomin=",loMin,"&lamax=
 
 token <- getToken()
 res_S <- httr::GET(full_urlS,add_headers(Authorization = paste("Bearer", token)))
-rescontent_S <- httr::content(res_S, as="text")
+rescontent_S <- httr::content(res_S, as="text", encoding = "UTF-8")
 resretval_S <- jsonlite::fromJSON(rescontent_S)
 friske_fly <- as.data.frame(resretval_S$states)
 
@@ -66,12 +66,12 @@ fly_u_små_fly <- fly_u_små_fly[fly_u_små_fly[ , "on_ground"] != "TRUE", ]
 token <- getToken()
 
 # Liste med suspekte fly
-suspekte_fly <- matrix(NA, 0, 17)
+suspekte_fly <- fly_u_små_fly[0, ]
 colnames(suspekte_fly) <- colnames(fly_u_små_fly)
 end_pointT <- "/tracks/all"
 
 track_names <- c("icao24", "callsign", "startTime", "endTime", "time", "lat",
-                 "lng"," alt", "crs", "grd")
+                 "lng","alt", "crs", "grd")
 fly <- 1
 for (fly in 1:nrow(fly_u_små_fly)) {
   # Hente fly og tracks
