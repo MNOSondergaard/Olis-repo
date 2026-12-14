@@ -869,6 +869,8 @@ graf_1_2 <- ggplot(graf_data, aes(x = factor(brændstof, levels = c("El", "Diese
             size = 5) +
   geom_hline(yintercept = 0) +
   labs(title = "Elbiler er typisk billigere at hente i Tyskland - benzinbiler er ikke",
+       subtitle = "Diesel giver typisk ingen gevinst, og benzinbiler er typisk 30.000 kr. dyrere",
+       caption = "Kilde: bilbasen.dk (17/11-2026), autoscout24.de (19/11-2026) og egne beregninger.\nBesparelse efter afgift, moms og 5.000 kr. i omkostninger",
        x = NULL, y = "Besparelse ved import (kr.)") +
   scale_fill_manual(values = c("TRUE" = "darkgreen", "FALSE" = "darkred"), guide = "none") +
   scale_y_continuous(labels = scales::label_number(big.mark = ".", decimal.mark = ",", suffix = " kr."),
@@ -883,6 +885,50 @@ graf_1_2 <- ggplot(graf_data, aes(x = factor(brændstof, levels = c("El", "Diese
         axis.title.y = element_text(size = 14))
 
 print(graf_1_2)
+
+#### Beskrivende statistik – de danske data ####
+#hvordan ser de danske biler ud? vi bruger det rensede datasæt (2.821 biler)
+df_dk <- readRDS("Portefølje/OLA4/df_mercedes_renset.rds")
+
+#pris, årgang og km for alle biler
+summary(df_dk[, c("pris", "år", "km")])
+
+#pr. brændstof: antal, andel og kvartiler for prisen, samt median for årgang og km
+beskrivende <- df_dk %>%
+  group_by(brændstof) %>%
+  summarise(antal       = n(),
+            andel_pct   = round(n() / nrow(df_dk) * 100, 1),
+            pris_q1     = quantile(pris, 0.25),
+            pris_median = median(pris),
+            pris_q3     = quantile(pris, 0.75),
+            år_median   = median(år, na.rm = TRUE),
+            km_median   = median(km, na.rm = TRUE)) %>%
+  arrange(desc(antal))
+beskrivende
+
+#boksplot af prisen pr. brændstof. y-aksen stopper ved 1 mio. kr., så de få dyre biler ikke klemmer resten
+graf_besk <- ggplot(df_dk, aes(x = reorder(brændstof, pris, FUN = median), y = pris)) +
+  geom_boxplot(fill = "grey85", outlier.alpha = 0.3) +
+  coord_cartesian(ylim = c(0, 1000000)) +
+  scale_y_continuous(labels = scales::label_number(big.mark = ".", decimal.mark = ",", suffix = " kr.")) +
+  labs(title = "Elbilerne er de dyreste og nyeste brugte Mercedes på Bilbasen",
+       subtitle = "Pris pr. brændstof for 2.821 brugte Mercedes. 59 % af dem er elbiler",
+       caption = "Kilde: bilbasen.dk (17/11-2026) og egne beregninger",
+       x = NULL, y = "Pris") +
+  theme_minimal() +
+  theme(plot.title    = element_text(size = 18, face = "bold"),
+        plot.subtitle = element_text(size = 14),
+        plot.caption  = element_text(size = 13, hjust = 1, colour = "grey40"),
+        axis.text     = element_text(size = 13),
+        axis.title.y  = element_text(size = 14))
+
+print(graf_besk)
+
+
+
+
+
+
 
 
 

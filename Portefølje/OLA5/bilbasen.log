@@ -9,28 +9,10 @@ The following objects are masked from ‘package:base’:
 
     intersect, setdiff, setequal, union
 
-2026-12-03 12:20:02 | Start 
-2026-12-03 12:20:12 | soegning_1 : 152 biler på 6 sider 
-2026-12-03 12:20:53 | soegning_1 : 152 biler, 0 nye, 0 ændrede, 0 solgte - ok 
-2026-12-03 12:21:00 | soegning_2 : 330 biler på 11 sider 
-2026-12-03 12:22:29 | soegning_2 : 329 biler, 0 nye, 1 ændrede, 3 solgte - ok 
+2026-12-14 09:00:02 | Start 
+2026-12-14 09:00:17 | soegning_1 : 149 biler på 5 sider 
+2026-12-14 09:00:58 | soegning_1 : 149 biler, 0 nye, 0 ændrede, 0 solgte - ok 
+2026-12-14 09:01:05 | soegning_2 : 369 biler på 13 sider 
+2026-12-14 09:03:00 | soegning_2 : 369 biler, 0 nye, 2 ændrede, 0 solgte - ok 
 [1] TRUE
-2026-12-03 12:22:29 | Slut 
-
-Attaching package: ‘dplyr’
-
-The following objects are masked from ‘package:stats’:
-
-    filter, lag
-
-The following objects are masked from ‘package:base’:
-
-    intersect, setdiff, setequal, union
-
-2026-12-04 09:00:03 | Start 
-2026-12-04 09:00:23 | soegning_1 : 152 biler på 6 sider 
-2026-12-04 09:01:06 | soegning_1 : 152 biler, 1 nye, 6 ændrede, 2 solgte - ok 
-2026-12-04 09:01:13 | soegning_2 : 331 biler på 12 sider 
-2026-12-04 09:02:51 | soegning_2 : 331 biler, 4 nye, 1 ændrede, 4 solgte - ok 
-[1] TRUE
-2026-12-04 09:02:51 | Slut 
+2026-12-14 09:03:00 | Slut 
